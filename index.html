@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plumwick Kitchen (Demo)</title>
+<style>
+  :root{--paper:#fbf5ea;--card:#fffdf8;--ink:#2b1d24;--soft:#66545c;--plum:#5b2245;--tomato:#b23a22;--leaf:#47603a;--line:#e3d6c3;--butter:#f4cf74}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--paper);color:var(--ink);line-height:1.55}
+  .wrap{width:min(1040px,100% - 32px);margin:0 auto}
+  .skip{position:absolute;left:-999px;top:0;background:var(--card);color:var(--plum);padding:10px 14px;z-index:2}
+  .skip:focus{left:8px;top:8px}
+  .demo{background:var(--butter);color:#3b2b00;text-align:center;font-size:13px;font-weight:700;padding:6px 12px}
+  nav{display:flex;justify-content:space-between;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:16px 0;border-bottom:3px double var(--line)}
+  .logo{font-family:Georgia,serif;font-size:23px;font-style:italic;color:var(--plum);font-weight:700}
+  nav ul{display:flex;gap:4px 22px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+  nav a{color:var(--ink);text-decoration:none;font-size:15px;display:inline-block;padding:4px 0}
+  nav a:hover{text-decoration:underline;text-underline-offset:4px}
+  h1,h2,h3{font-family:Georgia,serif;line-height:1.12;color:var(--plum)}
+  h1{font-size:clamp(38px,6.4vw,64px);margin:14px 0 16px;letter-spacing:-.01em}
+  h1 em{color:var(--tomato)}
+  h2{font-size:clamp(28px,4vw,36px);margin:0 0 8px}
+  h3{font-size:20px;margin:0}
+  p{margin:0 0 16px;color:var(--soft)}
+  .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;padding:44px 0 52px}
+  .hero svg{width:100%;height:auto;max-width:440px;justify-self:center}
+  .lead{font-size:18px;max-width:30em}
+  .badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 14px;font-size:14px;font-weight:600}
+  .badge::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--tomato)}
+  .badge.is-open::before{background:#3f8a2e}
+  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+  .btn{display:inline-block;font:inherit;font-weight:700;border:2px solid var(--plum);border-radius:99px;padding:11px 24px;text-decoration:none;cursor:pointer;background:var(--plum);color:#fff}
+  .btn:hover{background:#451834}
+  .btn.ghost{background:transparent;color:var(--plum)}
+  .btn.ghost:hover{background:#5b224514}
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
+  .filters button{font:inherit;font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--plum);background:transparent;color:var(--plum);border-radius:99px;padding:8px 16px}
+  .filters button[aria-pressed="true"]{background:var(--plum);color:#fff}
+  #count{font-size:14px;margin:0 0 8px}
+  .menu{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
+  .menu li{padding:18px 0;border-bottom:1px dashed var(--line)}
+  .menu li[hidden]{display:none}
+  .row{display:flex;align-items:baseline;gap:10px}
+  .row::after{content:"";order:1;flex:1;border-bottom:2px dotted #b9a68c;min-width:12px}
+  .price{order:2;font-weight:700;color:var(--tomato)}
+  .menu p{margin:6px 0 0;font-size:15px}
+  .tag{color:var(--leaf);font-weight:700;font-size:13px;white-space:nowrap}
+  .visit{display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:start}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
+  caption{text-align:left;font-size:14px;color:var(--soft);padding-bottom:8px}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);font-size:15px}
+  td{text-align:right}
+  tr.today{background:#f4cf7452}
+  address{font-style:normal;background:var(--card);border:1px solid var(--line);padding:20px}
+  .reserve{background:var(--plum);color:#fff;border-radius:24px;padding:36px;margin:8px 0 48px;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;border:0}
+  .reserve h2,.reserve p{color:#fff}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{display:grid;gap:4px;align-content:start;min-width:0}
+  .full{grid-column:1/-1}
+  label{font-size:14px;font-weight:600}
+  input,select,textarea{font:inherit;font-size:16px;width:100%;min-width:0;height:46px;padding:9px 11px;border-radius:10px;border:2px solid transparent;background:var(--card);color:var(--ink)}
+  textarea{height:80px;resize:vertical}
+  [aria-invalid="true"]{border-color:#ff8a70}
+  .err{font-size:13px;color:#ffc2b3;min-height:0}
+  .reserve .btn{background:var(--butter);border-color:var(--butter);color:#3b2b00}
+  .reserve :focus-visible{outline-color:var(--butter)}
+  .ticket{background:var(--card);color:var(--ink);border-radius:6px;padding:22px;margin-top:20px;border-top:6px dashed var(--butter);overflow-wrap:anywhere}
+  .ticket h3{margin-bottom:10px}
+  .ticket p{color:var(--ink);white-space:pre-line;margin:0 0 12px}
+  .ticket p:last-child{color:var(--soft);font-size:13px;margin:0}
+  footer{padding:24px 0 36px;font-size:14px;color:var(--soft);text-align:center;border-top:3px double var(--line)}
+  :focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
+  @media (max-width:760px){
+    .hero,.visit,.reserve,.menu{grid-template-columns:minmax(0,1fr)}
+    .hero{padding-top:28px}
+    .hero svg{max-width:320px}
+    .reserve{padding:24px 18px}
+  }
+  @media (max-width:420px){form{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="demo">DEMO PAGE: fictional business, nothing is sent</div>
+<div class="wrap">
+  <nav aria-label="Main">
+    <span class="logo">Plumwick Kitchen</span>
+    <ul><li><a href="#menu">Menu</a></li><li><a href="#visit">Hours</a></li><li><a href="#reserve">Reserve</a></li></ul>
+  </nav>
+  <main id="main">
+    <header class="hero">
+      <div>
+        <span class="badge" id="badge">See opening hours</span>
+        <h1>Slow food for <em>your own</em> street.</h1>
+        <p class="lead">A small neighborhood table with seasonal plates, warm bread and a pot that has been simmering since morning.</p>
+        <div class="actions"><a class="btn" href="#reserve">Reserve a table</a><a class="btn ghost" href="#menu">See the menu</a></div>
+      </div>
+      <svg viewBox="0 0 440 440" role="img" aria-label="Illustration of a table seen from above: a plate of pasta, a glass, cutlery and two plums">
+        <circle cx="220" cy="220" r="212" fill="#5b2245"/>
+        <circle cx="220" cy="220" r="196" fill="none" stroke="#f4cf74" stroke-width="2" stroke-dasharray="2 12" stroke-linecap="round"/>
+        <circle cx="212" cy="232" r="130" fill="#2b1d24" opacity=".25"/>
+        <circle cx="208" cy="224" r="130" fill="#fffdf8"/>
+        <circle cx="208" cy="224" r="98" fill="none" stroke="#e3d6c3" stroke-width="3"/>
+        <g fill="none" stroke="#e8ae3f" stroke-width="9" stroke-linecap="round">
+          <path d="M150 230c0-50 100-66 118-20s-52 82-92 52-10-82 40-76 52 66 6 74-64-42-28-58 62 16 40 36"/>
+          <path d="M162 256c34 34 96 24 106-22M158 204c20-36 76-44 100-14"/>
+        </g>
+        <g fill="#b23a22"><circle cx="186" cy="208" r="17"/><circle cx="238" cy="250" r="14"/><circle cx="232" cy="196" r="10"/></g>
+        <g fill="#47603a"><path d="M200 232q24-30 42-6q-20 24-42 6z"/><path d="M166 254q-2-30 26-28q2 28-26 28z"/></g>
+        <g stroke="#f4cf74" stroke-width="7" stroke-linecap="round" fill="none">
+          <path d="M52 170v130M40 130v30q0 12 12 12t12-12v-30M52 130v28"/>
+          <path d="M366 214v86M366 214q-20-36 0-84z" stroke-linejoin="round"/>
+        </g>
+        <circle cx="328" cy="92" r="38" fill="#f4cf74" opacity=".35"/><circle cx="328" cy="92" r="26" fill="#b23a22"/>
+        <g fill="#8d3f74"><ellipse cx="108" cy="82" rx="27" ry="30"/><ellipse cx="146" cy="68" rx="22" ry="25"/></g>
+        <path d="M108 54q2-18 18-22M146 45q0-14 12-18" stroke="#f4cf74" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M126 36q-24-14-36 4q20 14 36-4z" fill="#8fae6b"/>
+      </svg>
+    </header>
+
+    <section id="menu" aria-labelledby="menu-title">
+      <h2 id="menu-title">The menu</h2>
+      <p>Short on purpose. Prices are examples. <span class="tag">V</span> marks vegetarian dishes.</p>
+      <div class="filters" role="group" aria-label="Filter menu by category">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="starters" aria-pressed="false">Starters</button>
+        <button type="button" data-filter="mains" aria-pressed="false">Mains</button>
+        <button type="button" data-filter="desserts" aria-pressed="false">Desserts</button>
+        <button type="button" data-filter="drinks" aria-pressed="false">Drinks</button>
+      </div>
+      <p id="count" role="status"></p>
+      <ul class="menu">
+        <li data-cat="starters"><div class="row"><h3>Warm sourdough</h3><span class="price">$6</span></div><p>Whipped herb butter and sea salt. <span class="tag">V</span></p></li>
+        <li data-cat="starters"><div class="row"><h3>Roasted beet salad</h3><span class="price">$9</span></div><p>Goat cheese, toasted walnuts, orange. <span class="tag">V</span></p></li>
+        <li data-cat="starters"><div class="row"><h3>Pot soup</h3><span class="price">$8</span></div><p>Whatever the market gave us this morning. <span class="tag">V</span></p></li>
+        <li data-cat="mains"><div class="row"><h3>Tomato tagliatelle</h3><span class="price">$16</span></div><p>Slow tomato sauce, basil, aged cheese. <span class="tag">V</span></p></li>
+        <li data-cat="mains"><div class="row"><h3>Braised chicken</h3><span class="price">$19</span></div><p>Plum glaze, soft polenta, greens.</p></li>
+        <li data-cat="mains"><div class="row"><h3>Market fish</h3><span class="price">$22</span></div><p>Pan seared, fennel and lemon potatoes.</p></li>
+        <li data-cat="mains"><div class="row"><h3>Mushroom barley pot</h3><span class="price">$17</span></div><p>Thyme, brown butter, crisp shallots. <span class="tag">V</span></p></li>
+        <li data-cat="desserts"><div class="row"><h3>Plum tart</h3><span class="price">$8</span></div><p>Almond crust and vanilla cream. <span class="tag">V</span></p></li>
+        <li data-cat="desserts"><div class="row"><h3>Burnt honey custard</h3><span class="price">$7</span></div><p>With a shortbread finger. <span class="tag">V</span></p></li>
+        <li data-cat="drinks"><div class="row"><h3>House lemonade</h3><span class="price">$5</span></div><p>Lemon, rosemary, sparkling water. <span class="tag">V</span></p></li>
+        <li data-cat="drinks"><div class="row"><h3>Plum spritz</h3><span class="price">$9</span></div><p>Alcohol free, tart and bright. <span class="tag">V</span></p></li>
+        <li data-cat="drinks"><div class="row"><h3>Filter coffee</h3><span class="price">$4</span></div><p>Refills while you linger. <span class="tag">V</span></p></li>
+      </ul>
+    </section>
+
+    <section id="visit" aria-labelledby="visit-title">
+      <h2 id="visit-title">Hours &amp; location</h2>
+      <div class="visit">
+        <table>
+          <caption>Last seating is one hour before closing. Today is highlighted.</caption>
+          <tbody id="hours"></tbody>
+        </table>
+        <address>
+          <h3>Find us</h3>
+          <p>12 Placeholder Lane<br>Sampletown<br>(fictional address)</p>
+          <p>No phone line: this restaurant does not exist.</p>
+        </address>
+      </div>
+    </section>
+
+    <section class="reserve" id="reserve" aria-labelledby="reserve-title">
+      <div>
+        <h2 id="reserve-title">Reserve a table</h2>
+        <p>Fill in the form to preview the message a live site would send. Nothing leaves this page.</p>
+        <div class="ticket" id="ticket" role="status" hidden>
+          <h3>Message preview</h3>
+          <p id="message"></p>
+          <p>Demo only: this was not sent and no table is booked.</p>
+        </div>
+      </div>
+      <form id="form" novalidate>
+        <div class="field full"><label for="name">Your name</label><input id="name" autocomplete="name" maxlength="60" required aria-describedby="name-err"><span class="err" id="name-err"></span></div>
+        <div class="field"><label for="guests">Guests</label><select id="guests" aria-describedby="guests-err"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select><span class="err" id="guests-err"></span></div>
+        <div class="field"><label for="date">Date</label><input id="date" type="date" required aria-describedby="date-err"><span class="err" id="date-err"></span></div>
+        <div class="field full"><label for="time">Time</label><select id="time" required aria-describedby="time-err"></select><span class="err" id="time-err"></span></div>
+        <div class="field full"><label for="note">Note (optional)</label><textarea id="note" maxlength="200"></textarea></div>
+        <div class="full"><button class="btn">Preview message</button></div>
+      </form>
+    </section>
+  </main>
+  <footer>Plumwick Kitchen is not a real business. This is a demonstration website; nothing you type is sent or stored.</footer>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var iso = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var hm = function (min) { return pad(Math.floor(min / 60)) + ':' + pad(min % 60); };
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  // [open, close] in minutes after midnight, Sunday first; null = closed
+  var HOURS = [[660, 960], null, [720, 1320], [720, 1320], [720, 1320], [720, 1380], [720, 1380]];
+
+  var now = new Date();
+  [1, 2, 3, 4, 5, 6, 0].forEach(function (d) {
+    var tr = $('hours').insertRow();
+    var th = document.createElement('th');
+    th.scope = 'row';
+    th.textContent = DAYS[d];
+    tr.appendChild(th);
+    tr.insertCell().textContent = HOURS[d] ? hm(HOURS[d][0]) + ' to ' + hm(HOURS[d][1]) : 'Closed';
+    if (d === now.getDay()) { tr.className = 'today'; tr.setAttribute('aria-current', 'date'); }
+  });
+
+  function badge() {
+    var t = new Date(), h = HOURS[t.getDay()], m = t.getHours() * 60 + t.getMinutes();
+    var open = !!h && m >= h[0] && m < h[1];
+    $('badge').textContent = open ? 'Open now, until ' + hm(h[1]) : 'Closed now';
+    $('badge').classList.toggle('is-open', open);
+  }
+  badge();
+  setInterval(badge, 60000);
+
+  var items = document.querySelectorAll('.menu li');
+  var filters = document.querySelectorAll('[data-filter]');
+  function filter(cat) {
+    var shown = 0;
+    items.forEach(function (li) {
+      li.hidden = cat !== 'all' && li.dataset.cat !== cat;
+      if (!li.hidden) shown++;
+    });
+    filters.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.filter === cat)); });
+    $('count').textContent = 'Showing ' + shown + ' items';
+  }
+  filters.forEach(function (b) { b.addEventListener('click', function () { filter(b.dataset.filter); }); });
+  filter('all');
+
+  var last = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 60);
+  $('date').min = iso(now);
+  $('date').max = iso(last);
+
+  // Bookable times for a yyyy-mm-dd date: every 30 minutes, up to one hour before closing, future only
+  function slots(date) {
+    var out = [], h = date && HOURS[new Date(date + 'T12:00').getDay()];
+    if (!h) return out;
+    for (var m = h[0]; m <= h[1] - 60; m += 30) {
+      if (new Date(date + 'T' + hm(m)) > new Date()) out.push(hm(m));
+    }
+    return out;
+  }
+  function drawTimes() {
+    var keep = $('time').value, list = slots($('date').value);
+    $('time').textContent = '';
+    $('time').add(new Option(!$('date').value ? 'Choose a date first' : list.length ? 'Choose a time' : 'No times on this date', ''));
+    list.forEach(function (t) { $('time').add(new Option(t, t)); });
+    if (list.indexOf(keep) > -1) $('time').value = keep;
+  }
+  drawTimes();
+
+  function dateProblem() {
+    var date = $('date').value;
+    if (!date) return 'Choose a date.';
+    if (date < iso(new Date())) return 'Choose today or a later date.';
+    if (date > $('date').max) return 'We take bookings up to 60 days ahead.';
+    if (!HOURS[new Date(date + 'T12:00').getDay()]) return 'We are closed on Mondays.';
+    if (!slots(date).length) return 'No times left today. Choose another date.';
+    return '';
+  }
+
+  function setError(id, text) {
+    $(id + '-err').textContent = text;
+    $(id).setAttribute('aria-invalid', String(!!text));
+  }
+
+  $('date').addEventListener('change', function () {
+    drawTimes();
+    setError('date', $('date').value ? dateProblem() : '');
+  });
+  // Any edit makes an earlier preview out of date
+  $('form').addEventListener('input', function (e) {
+    $('ticket').hidden = true;
+    if (e.target.getAttribute('aria-invalid') === 'true' && e.target.id !== 'date') setError(e.target.id, '');
+  });
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('name').value.trim(), date = $('date').value, time = $('time').value, note = $('note').value.trim();
+    var badDate = dateProblem();
+    setError('name', name ? '' : 'Enter your name.');
+    setError('date', badDate);
+    var list = slots(date);
+    setError('time', badDate || list.indexOf(time) > -1 ? '' : 'Choose a time.');
+    var bad = $('form').querySelector('[aria-invalid="true"]');
+    $('ticket').hidden = !!bad;
+    if (bad) { drawTimes(); bad.focus(); return; }
+    var guests = $('guests').value;
+    var day = new Date(date + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    $('message').textContent = 'Hi Plumwick Kitchen! I am ' + name + ' and I would like a table for ' + guests +
+      (guests === '1' ? ' guest' : ' guests') + ' on ' + day + ' at ' + time + '.' + (note ? '\nNote: ' + note : '');
+    $('ticket').scrollIntoView({ block: 'nearest' });
+  });
+})();
+</script>
+</body>
+</html>
